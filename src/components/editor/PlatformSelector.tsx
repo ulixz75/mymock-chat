@@ -48,6 +48,14 @@ export const PlatformSelector: React.FC<Props> = ({ currentPlatform, onSelectPla
       badge: 'Más usado'
     },
     {
+      id: 'whatsapp_group',
+      name: 'WhatsApp Grupo',
+      category: 'Chat Grupal',
+      icon: <Users className="w-5 h-5" />,
+      color: 'from-emerald-600 to-teal-700',
+      badge: 'Nuevo'
+    },
+    {
       id: 'instagram_dm',
       name: 'Instagram DM',
       category: 'Mensajes Directos',

@@ -3,6 +3,7 @@ import { MockState, Message, MockComment } from '../../types';
 import { DeviceStatusBar } from './DeviceStatusBar';
 import { DeviceBottomBar } from './DeviceBottomBar';
 import { WhatsAppView } from './WhatsAppView';
+import { WhatsAppGroupView } from './WhatsAppGroupView';
 import { InstagramCommentView } from './InstagramCommentView';
 import { InstagramDMView } from './InstagramDMView';
 import { IMessageView } from './IMessageView';
@@ -86,6 +87,15 @@ export const MockCanvas = forwardRef<HTMLDivElement, Props>(({
           <WhatsAppView 
             state={state} 
             onUpdateMessage={onUpdateMessage} 
+            onSelectMessage={onSelectMessage}
+            selectedMessageId={selectedMessageId}
+          />
+        );
+      case 'whatsapp_group':
+        return (
+          <WhatsAppGroupView
+            state={state}
+            onUpdateMessage={onUpdateMessage}
             onSelectMessage={onSelectMessage}
             selectedMessageId={selectedMessageId}
           />

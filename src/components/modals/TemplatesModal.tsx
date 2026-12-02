@@ -38,7 +38,7 @@ export const TemplatesModal: React.FC<Props> = ({
 
   const filtered = selectedCategory === 'all'
     ? TEMPLATES_LIBRARY
-    : TEMPLATES_LIBRARY.filter((t) => t.category === selectedCategory || (selectedCategory === 'whatsapp' && t.platform === 'whatsapp') || (selectedCategory === 'instagram' && (t.platform === 'instagram_comment' || t.platform === 'instagram_dm')));
+    : TEMPLATES_LIBRARY.filter((t) => t.category === selectedCategory || (selectedCategory === 'whatsapp' && (t.platform === 'whatsapp' || t.platform === 'whatsapp_group')) || (selectedCategory === 'instagram' && (t.platform === 'instagram_comment' || t.platform === 'instagram_dm')));
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
@@ -99,7 +99,7 @@ export const TemplatesModal: React.FC<Props> = ({
                     <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                       tpl.platform.includes('instagram')
                         ? 'bg-pink-500/20 text-pink-400 border border-pink-500/30'
-                        : tpl.platform === 'whatsapp'
+                        : (tpl.platform === 'whatsapp' || tpl.platform === 'whatsapp_group')
                         ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                         : tpl.platform === 'imessage'
                         ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'

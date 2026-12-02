@@ -69,7 +69,7 @@ export const ProjectsModal: React.FC<Props> = ({ isOpen, onClose, projects, curr
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-[12px] font-bold text-white truncate max-w-[160px] sm:max-w-[240px]">{p.state.title || p.state.platform}</span>
-                      <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border ${p.state.platform.includes('instagram') ? 'bg-pink-500/15 text-pink-300 border-pink-500/20' : p.state.platform === 'whatsapp' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/20' : 'bg-slate-800 text-slate-300 border-slate-700'}`}>{p.state.platform.replace('_',' ')}</span>
+                      <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border ${p.state.platform.includes('instagram') ? 'bg-pink-500/15 text-pink-300 border-pink-500/20' : (p.state.platform === 'whatsapp' || p.state.platform === 'whatsapp_group') ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/20' : 'bg-slate-800 text-slate-300 border-slate-700'}`}>{p.state.platform.replace('_',' ')}</span>
                       {isActive && <span className="px-1.5 py-0.5 bg-emerald-500 text-white text-[9px] font-bold rounded-full">ACTUAL</span>}
                       {isOldest && <span className="px-1.5 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[9px] font-bold rounded-full">MÁS ANTIGUA → se borrará</span>}
                     </div>

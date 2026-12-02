@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { MockState, ContactConfig, StatusBarConfig } from '../../types';
+import { MockState, ContactConfig, StatusBarConfig, GroupConfig } from '../../types';
 import { AVATAR_PRESETS } from '../../data/avatars';
+import { getGroupConfig } from '../../data/whatsappGroup';
+import { GroupMembersEditor } from './GroupMembersEditor';
 import { 
   User, 
   Upload, 
@@ -19,14 +21,19 @@ interface Props {
   state: MockState;
   onChangeContact: (updates: Partial<ContactConfig>) => void;
   onChangeStatusBar: (updates: Partial<StatusBarConfig>) => void;
+  onChangeGroupConfig?: (updates: Partial<GroupConfig>) => void;
+  onComposeAsMember?: (memberId: string) => void;
 }
 
 export const HeaderEditor: React.FC<Props> = ({
   state,
   onChangeContact,
-  onChangeStatusBar
+  onChangeStatusBar,
+  onChangeGroupConfig,
+  onComposeAsMember,
 }) => {
   const [showAvatarPresets, setShowAvatarPresets] = useState(false);
+  const isGroup = state.platform === 'whatsapp_group';
 
   const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -43,7 +50,15 @@ export const HeaderEditor: React.FC<Props> = ({
 
   return (
     <div className="space-y-4">
-      {/* Contact Profile Section */}
+      {isGroup && onChangeGroupConfig ? (
+        <GroupMembersEditor
+          groupConfig={getGroupConfig(state)}
+          statusText={state.contact.statusText}
+          onChangeGroupConfig={onChangeGroupConfig}
+          onChangeStatusText={(statusText) => onChangeContact({ statusText })}
+          onComposeAsMember={onComposeAsMember}
+        />
+      ) : (
       <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800/80 space-y-3.5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
@@ -191,6 +206,7 @@ export const HeaderEditor: React.FC<Props> = ({
           </div>
         </div>
       </div>
+      )}
 
       {/* Status Bar Settings Section */}
       <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800/80 space-y-3.5">

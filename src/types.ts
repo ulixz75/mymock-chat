@@ -1,5 +1,6 @@
 export type PlatformId =
   | 'whatsapp'
+  | 'whatsapp_group'
   | 'telegram'
   | 'instagram_dm'
   | 'instagram_comment'
@@ -58,6 +59,7 @@ export interface Message {
   voiceWaveform?: number[]; // alturas 10-100 para grafica, editable por usuario
   reactions?: MessageReaction[];
   replyTo?: QuotedReply;
+  senderId?: string; // Links to GroupMember.id for group chats
   senderName?: string; // For group chats
   senderAvatar?: string;
 }
@@ -210,6 +212,22 @@ export interface ExportSettings {
   aspectRatio: 'auto' | '1:1' | '9:16' | '4:5';
 }
 
+export interface GroupMember {
+  id: string;
+  name: string;
+  avatar: string;
+  color: string;
+  role?: 'host' | 'admin' | 'member';
+  subtitle?: string;
+}
+
+export interface GroupConfig {
+  groupName: string;
+  groupIcon: string;
+  description?: string;
+  members: GroupMember[];
+}
+
 export interface MockState {
   id: string;
   title: string;
@@ -222,6 +240,7 @@ export interface MockState {
   meUser: MeUserConfig;
   chat: ChatConfig;
   messages: Message[];
+  groupConfig?: GroupConfig;
   commentConfig: CommentConfig;
   reviewConfig: ReviewConfig;
   storyConfig: StoryConfig;

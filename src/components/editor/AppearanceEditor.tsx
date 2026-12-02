@@ -106,7 +106,7 @@ export const AppearanceEditor: React.FC<Props> = ({
 
       }
       {/* WhatsApp or Instagram Specific Options */}
-      {platform === 'whatsapp' && (
+      {(platform === 'whatsapp' || platform === 'whatsapp_group') && (
         <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800/80 space-y-3">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
             Fondo de Chat WhatsApp

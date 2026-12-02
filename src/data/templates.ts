@@ -1,4 +1,9 @@
 import { MockState, TemplatePreset } from '../types';
+import {
+  CALCULUS_323_GROUP_CONFIG,
+  CALCULUS_323_MESSAGES,
+  CALCULUS_323_GROUP_ICON,
+} from './whatsappGroup';
 
 export const DEFAULT_MOCK_STATE: MockState = {
   id: 'instagram-comment-testimonial',
@@ -171,6 +176,40 @@ export const DEFAULT_MOCK_STATE: MockState = {
 };
 
 export const TEMPLATES_LIBRARY: TemplatePreset[] = [
+  {
+    id: 'tpl-whatsapp-group-calculus323',
+    title: 'WhatsApp Grupo: Calculus 323 (22 miembros)',
+    category: 'whatsapp',
+    description: 'Grupo universitario con Profesor Cruz como host y 21 estudiantes (22 miembros), cada uno preguntando sobre la materia.',
+    platform: 'whatsapp_group',
+    mockType: 'chat',
+    data: {
+      title: 'Calculus 323 - Grupo WhatsApp',
+      platform: 'whatsapp_group',
+      mockType: 'chat',
+      theme: 'dark',
+      device: 'iphone_16_pro',
+      contact: {
+        name: 'Calculus 323',
+        username: 'calculus_323',
+        avatar: CALCULUS_323_GROUP_ICON,
+        statusText: '',
+        isVerified: false,
+        isOnline: true,
+      },
+      chat: {
+        chatWallpaper: 'whatsapp_pattern',
+        showDateHeader: true,
+        dateHeaderText: 'HOY',
+        showEncryptionNotice: true,
+        encryptionNoticeText: 'Los mensajes y las llamadas están cifrados de extremo a extremo.',
+        inputPlaceholder: 'Mensaje',
+        showBottomBar: true,
+      },
+      groupConfig: CALCULUS_323_GROUP_CONFIG,
+      messages: CALCULUS_323_MESSAGES,
+    }
+  },
   {
     id: 'tpl-ig-comment-nabori',
     title: 'Instagram Testimonio de Reseña (Ejemplo adjunto)',

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Message, MessageSender, MessageStatus, MessageType } from '../../types';
+import React, { useState, useEffect } from 'react';
+import { Message, MessageSender, MessageStatus, MessageType, GroupMember } from '../../types';
 import { SAMPLE_ATTACHMENTS } from '../../data/avatars';
 import { 
   Plus, 
@@ -14,7 +14,8 @@ import {
   Smile, 
   Upload,
   Copy,
-  MessageSquare
+  MessageSquare,
+  Users
 } from 'lucide-react';
 
 interface Props {
@@ -25,6 +26,10 @@ interface Props {
   onReorderMessage: (index: number, direction: 'up' | 'down') => void;
   selectedMessageId?: string | null;
   onSelectMessage?: (id: string) => void;
+  isGroup?: boolean;
+  groupMembers?: GroupMember[];
+  composeMemberId?: string | null;
+  onOpenGroupEditor?: () => void;
 }
 
 export const MessagesEditor: React.FC<Props> = ({
@@ -34,10 +39,15 @@ export const MessagesEditor: React.FC<Props> = ({
   onDeleteMessage,
   onReorderMessage,
   selectedMessageId,
-  onSelectMessage
+  onSelectMessage,
+  isGroup = false,
+  groupMembers = [],
+  composeMemberId,
+  onOpenGroupEditor,
 }) => {
   const [newText, setNewText] = useState('');
   const [newSender, setNewSender] = useState<MessageSender>('other');
+  const [selectedMemberId, setSelectedMemberId] = useState<string>(groupMembers[0]?.id || '');
   const [newType, setNewType] = useState<MessageType>('text');
   const [newTime, setNewTime] = useState('10:30 AM');
   const [newStatus, setNewStatus] = useState<MessageStatus>('read');
@@ -46,14 +56,27 @@ export const MessagesEditor: React.FC<Props> = ({
   const [voiceProgress, setVoiceProgress] = useState(65);
   const [voiceBars, setVoiceBars] = useState(18);
 
+  useEffect(() => {
+    if (composeMemberId) {
+      setSelectedMemberId(composeMemberId);
+      setNewSender('other');
+    } else if (groupMembers.length > 0 && !groupMembers.some((m) => m.id === selectedMemberId)) {
+      setSelectedMemberId(groupMembers[0].id);
+    }
+  }, [composeMemberId, groupMembers, selectedMemberId]);
+
   const generateWaveform = (bars: number) => Array.from({ length: bars }, () => Math.floor(25 + Math.random() * 70));
 
-  const handleAddNew = (sender: MessageSender = newSender) => {
+  const handleAddNew = (sender: MessageSender = newSender, overrideMemberId?: string) => {
+    const chosenMember = isGroup && sender === 'other'
+      ? groupMembers.find((m) => m.id === (overrideMemberId || selectedMemberId)) || groupMembers[0]
+      : undefined;
+
     const newMessage: Message = {
       id: `msg-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
       sender,
-      type: newType,
-      text: newText || (newType === 'voice' ? '' : (sender === 'me' ? '¡Entendido!' : '¡Hola!')),
+      type: sender === 'system' ? 'system' : newType,
+      text: newText || (newType === 'voice' ? '' : (sender === 'me' ? '¡Entendido!' : sender === 'system' ? 'Aviso del grupo' : '¡Hola! ¿Alguien me ayuda con esto?')),
       time: newTime || '10:30 AM',
       status: newStatus,
       mediaUrl: newType === 'image' ? (mediaUrl || SAMPLE_ATTACHMENTS.receipt) : undefined,
@@ -61,6 +84,9 @@ export const MessagesEditor: React.FC<Props> = ({
       voiceProgress: newType === 'voice' ? voiceProgress : 65,
       isVoicePlayed: true,
       voiceWaveform: newType === 'voice' ? generateWaveform(voiceBars) : undefined,
+      senderId: chosenMember?.id,
+      senderName: chosenMember?.name,
+      senderAvatar: chosenMember?.avatar,
     };
 
     onAddMessage(newMessage);
@@ -230,14 +256,62 @@ export const MessagesEditor: React.FC<Props> = ({
           </div>
         )}
 
-        {/* Sender Actions: Send as "Other" (Client) or "Me" */}
+        {/* Group Member Selector when in WhatsApp Group mode */}
+        {isGroup && groupMembers.length > 0 && (
+          <div className="p-2.5 rounded-lg bg-slate-950/90 border border-slate-800 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-[11px] font-semibold text-emerald-400 flex items-center gap-1">
+                <Users className="w-3.5 h-3.5" /> Miembro que envía ({groupMembers.length})
+              </label>
+              {onOpenGroupEditor && (
+                <button
+                  type="button"
+                  onClick={onOpenGroupEditor}
+                  className="text-[11px] text-indigo-400 hover:text-indigo-300 font-medium underline"
+                >
+                  Editar fotos / grupo
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              {(() => {
+                const activeMember = groupMembers.find((m) => m.id === selectedMemberId) || groupMembers[0];
+                return (
+                  <img
+                    src={activeMember.avatar}
+                    alt={activeMember.name}
+                    referrerPolicy="no-referrer"
+                    className="w-8 h-8 rounded-full object-cover border border-slate-700 shrink-0"
+                  />
+                );
+              })()}
+              <select
+                value={selectedMemberId}
+                onChange={(e) => setSelectedMemberId(e.target.value)}
+                className="flex-1 px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-500"
+              >
+                {groupMembers.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name} {m.role === 'host' ? '(Host / Admin)' : m.role === 'admin' ? '(Admin)' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
+
+        {/* Sender Actions: Send as "Other" (Client/Member) or "Me" */}
         <div className="flex items-center space-x-2 pt-1">
           <button
             onClick={() => handleAddNew('other')}
-            className="flex-1 py-2 px-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold rounded-lg flex items-center justify-center space-x-1.5 transition-colors shadow-xs"
+            className="flex-1 py-2 px-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold rounded-lg flex items-center justify-center space-x-1.5 transition-colors shadow-xs truncate"
           >
-            <Plus className="w-3.5 h-3.5 text-slate-400" />
-            <span>Mensaje del Cliente (Izquierda)</span>
+            <Plus className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <span className="truncate">
+              {isGroup
+                ? `Como ${(groupMembers.find((m) => m.id === selectedMemberId) || groupMembers[0])?.name.split(' ')[0] || 'Miembro'}`
+                : 'Mensaje del Cliente (Izquierda)'}
+            </span>
           </button>
 
           <button
@@ -262,6 +336,10 @@ export const MessagesEditor: React.FC<Props> = ({
         {messages.map((msg, index) => {
           const isSelected = selectedMessageId === msg.id;
           const isMe = msg.sender === 'me';
+          const isSystem = msg.sender === 'system' || msg.type === 'system';
+          const member = isGroup && !isMe && !isSystem
+            ? groupMembers.find((m) => m.id === msg.senderId) || groupMembers.find((m) => m.name === msg.senderName) || groupMembers[0]
+            : null;
 
           return (
             <div
@@ -274,21 +352,63 @@ export const MessagesEditor: React.FC<Props> = ({
               }`}
             >
               <div className="flex items-start justify-between gap-2">
-                {/* Sender badge */}
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onUpdateMessage(msg.id, { sender: isMe ? 'other' : 'me' });
-                  }}
-                  className={`px-2 py-0.5 rounded-md text-[10.5px] font-bold uppercase tracking-wider ${
-                    isMe
-                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                      : 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30'
-                  }`}
-                  title="Cambiar remitente"
-                >
-                  {isMe ? 'Yo (Respuesta)' : 'Cliente'}
-                </button>
+                {/* Sender badge or Group Member Selector */}
+                {isGroup && groupMembers.length > 0 ? (
+                  <div className="flex items-center gap-1.5 min-w-0 flex-1" onClick={(e) => e.stopPropagation()}>
+                    {member && (
+                      <img
+                        src={member.avatar}
+                        alt={member.name}
+                        referrerPolicy="no-referrer"
+                        className="w-6 h-6 rounded-full object-cover border border-slate-700 shrink-0"
+                      />
+                    )}
+                    <select
+                      value={isSystem ? '__system__' : isMe ? '__me__' : member?.id || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === '__me__') {
+                          onUpdateMessage(msg.id, { sender: 'me', type: msg.type === 'system' ? 'text' : msg.type, senderId: undefined });
+                        } else if (val === '__system__') {
+                          onUpdateMessage(msg.id, { sender: 'system', type: 'system', senderId: undefined });
+                        } else {
+                          const target = groupMembers.find((m) => m.id === val);
+                          onUpdateMessage(msg.id, {
+                            sender: 'other',
+                            type: msg.type === 'system' ? 'text' : msg.type,
+                            senderId: val,
+                            senderName: target?.name,
+                            senderAvatar: target?.avatar,
+                          });
+                        }
+                      }}
+                      className="max-w-[190px] px-2 py-1 bg-slate-950 border border-slate-800 rounded-md text-[11px] font-semibold text-slate-200 focus:outline-none focus:border-emerald-500 truncate"
+                    >
+                      {groupMembers.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.name}{m.role === 'host' ? ' (Host)' : ''}
+                        </option>
+                      ))}
+                      <option value="__me__">Yo (Derecha)</option>
+                      <option value="__system__">Sistema / Aviso</option>
+                    </select>
+                  </div>
+                ) : (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onUpdateMessage(msg.id, { sender: isMe ? 'other' : 'me' });
+                    }}
+                    className={`px-2 py-0.5 rounded-md text-[10.5px] font-bold uppercase tracking-wider ${
+                      isMe
+                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                        : 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30'
+                    }`}
+                    title="Cambiar remitente"
+                  >
+                    {isMe ? 'Yo (Respuesta)' : 'Cliente'}
+                  </button>
+                )}
 
                 {/* Status check buttons */}
                 {isMe && (

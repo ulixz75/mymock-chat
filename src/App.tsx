@@ -15,9 +15,11 @@ import {
   CommentConfig,
   ReviewConfig,
   StoryConfig,
-  PushConfig
+  PushConfig,
+  GroupConfig
 } from './types';
 import { DEFAULT_MOCK_STATE, TEMPLATES_LIBRARY } from './data/templates';
+import { getGroupConfig } from './data/whatsappGroup';
 import { MockCanvas } from './components/preview/MockCanvas';
 import { MeetingPreviewFit } from './components/preview/MeetingPreviewFit';
 import { PlatformSelector } from './components/editor/PlatformSelector';
@@ -65,6 +67,7 @@ export default function App() {
   const [isProjectsModalOpen, setIsProjectsModalOpen] = useState(false);
   const [selectedMessageId, setSelectedMessageId] = useState<string | null>(null);
   const [selectedCommentId, setSelectedCommentId] = useState<string | null>(null);
+  const [composeMemberId, setComposeMemberId] = useState<string | null>(null);
   const [quickCopied, setQuickCopied] = useState(false);
   const [projects, setProjects] = useState<StoredProject[]>(() => getProjects());
 
@@ -174,6 +177,22 @@ export default function App() {
       ...prev,
       pushConfig: { ...prev.pushConfig, ...updates }
     }));
+  };
+
+  const handleUpdateGroupConfig = (updates: Partial<GroupConfig>) => {
+    setState((prev) => {
+      const currentGroup = getGroupConfig(prev);
+      const nextGroup = { ...currentGroup, ...updates };
+      return {
+        ...prev,
+        groupConfig: nextGroup,
+        contact: {
+          ...prev.contact,
+          name: nextGroup.groupName,
+          avatar: nextGroup.groupIcon,
+        },
+      };
+    });
   };
 
   // Messages handlers
@@ -330,6 +349,7 @@ export default function App() {
   const isReviewPlatform = state.platform === 'google_review' || state.platform === 'trustpilot_review';
   const isStoryPlatform = state.platform === 'instagram_story';
   const isPushPlatform = state.platform === 'push_notification';
+  const isGroupPlatform = state.platform === 'whatsapp_group';
   const isCall = isCallPlatform(state.platform);
 
   return (
@@ -489,7 +509,7 @@ export default function App() {
             {[
               { id: 'platform', label: 'Plataforma', shortLabel: 'Apps', icon: <Smartphone className="w-3.5 h-3.5" /> },
               { id: 'content', label: isCall ? 'Llamada' : isReviewPlatform ? 'Reseña' : isStoryPlatform ? 'Historia' : isPushPlatform ? 'Push' : isCommentPlatform ? 'Comentarios' : 'Mensajes', shortLabel: isCall ? 'Llamada' : isReviewPlatform ? 'Reseña' : isStoryPlatform ? 'Story' : isPushPlatform ? 'Push' : isCommentPlatform ? 'Texto' : 'Chat', icon: <MessageSquare className="w-3.5 h-3.5" /> },
-              { id: 'profile', label: 'Contacto & Barra', shortLabel: 'Perfil', icon: <User className="w-3.5 h-3.5" /> },
+              { id: 'profile', label: isGroupPlatform ? 'Grupo & Barra' : 'Contacto & Barra', shortLabel: isGroupPlatform ? 'Grupo' : 'Perfil', icon: <User className="w-3.5 h-3.5" /> },
               { id: 'style', label: 'Diseño & Marco', shortLabel: 'Estilo', icon: <Palette className="w-3.5 h-3.5" /> },
             ].map((tab) => (
               <button
@@ -548,6 +568,10 @@ export default function App() {
                     onReorderMessage={handleReorderMessage}
                     selectedMessageId={selectedMessageId}
                     onSelectMessage={setSelectedMessageId}
+                    isGroup={isGroupPlatform}
+                    groupMembers={isGroupPlatform ? getGroupConfig(state).members : undefined}
+                    composeMemberId={composeMemberId}
+                    onOpenGroupEditor={() => setActiveTab('profile')}
                   />
                 )}
               </>
@@ -558,6 +582,11 @@ export default function App() {
                 state={state}
                 onChangeContact={handleUpdateContact}
                 onChangeStatusBar={handleUpdateStatusBar}
+                onChangeGroupConfig={handleUpdateGroupConfig}
+                onComposeAsMember={(memberId) => {
+                  setComposeMemberId(memberId);
+                  setActiveTab('content');
+                }}
               />
             )}
 
